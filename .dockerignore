@@ -1,0 +1,10 @@
+node_modules/
+downloads/
+*.log
+.DS_Store
+.env
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+README.md

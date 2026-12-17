@@ -25,8 +25,8 @@ COPY . .
 # Remove local Windows binary if present so Docker uses system yt-dlp
 RUN rm -f yt-dlp.exe
 
-# Expose port
-EXPOSE 3000
+# Expose port (Hugging Face Spaces requires 7860)
+EXPOSE 7860
 
 # Start server
 CMD ["npm", "start"]

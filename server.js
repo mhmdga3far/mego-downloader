@@ -5,7 +5,7 @@ const fs = require('fs');
 const ffmpegStatic = require('ffmpeg-static');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 7860;
 
 // Middleware
 app.use(express.json());
@@ -74,6 +74,6 @@ app.post('/api/download', (req, res) => {
     });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`\n✨ Mego downloader backend running at http://localhost:${PORT}\n`);
 });
