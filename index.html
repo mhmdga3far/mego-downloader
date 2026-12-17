@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mego - Video Downloader</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --border: #334155;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .url-input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        input[type="url"] {
+            flex: 1;
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.85rem 1rem;
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 0.85rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        select {
+            background-color: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.7rem;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .info-box {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 0.5rem;
+            display: none;
+        }
+
+        .info-box.active {
+            display: block;
+        }
+
+        .status-text {
+            font-size: 0.95rem;
+            color: #93c5fd;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        footer {
+            margin-top: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .url-input-wrapper {
+                flex-direction: column;
+            }
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mego</h1>
+            <p>High-powered video downloader powered by yt-dlp</p>
+        </header>
+
+        <div class="card">
+            <div class="input-group">
+                <div class="url-input-wrapper">
+                    <input type="url" id="videoUrl" placeholder="Paste YouTube, Vimeo, or video URL here..." required>
+                    <button id="downloadBtn">Fetch / Download</button>
+                </div>
+
+                <div class="options">
+                    <div class="option-group">
+                        <label for="formatSelect">Format / Quality</label>
+                        <select id="formatSelect">
+                            <option value="best">Best Quality (Video + Audio)</option>
+                            <option value="1080p">1080p MP4</option>
+                            <option value="720p">720p MP4</option>
+                            <option value="audio">Audio Only (MP3)</option>
+                        </select>
+                    </div>
+                    <div class="option-group">
+                        <label for="subtitlesSelect">Subtitles</label>
+                        <select id="subtitlesSelect">
+                            <option value="none">None</option>
+                            <option value="embed">Embed Subtitles</option>
+                            <option value="srt">Download .srt</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="infoBox" class="info-box">
+                <div class="status-text" id="statusText">
+                    <span>Ready to parse URL with yt-dlp backend.</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-item">⚡ Fast extraction</div>
+            <div class="feature-item">🔒 Secure & Private</div>
+            <div class="feature-item">🎬 1000+ Sites Supported</div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Mego Downloader. Powered by yt-dlp.</p>
+    </footer>
+
+    <script>
+        const downloadBtn = document.getElementById('downloadBtn');
+        const videoUrl = document.getElementById('videoUrl');
+        const infoBox = document.getElementById('infoBox');
+        const statusText = document.getElementById('statusText');
+        const formatSelect = document.getElementById('formatSelect');
+
+        downloadBtn.addEventListener('click', () => {
+            const url = videoUrl.value.trim();
+            if (!url) {
+                alert('Please enter a valid video URL');
+                videoUrl.focus();
+                return;
+            }
+
+            infoBox.classList.add('active');
+            statusText.innerHTML = `<span>⏳ Processing link with yt-dlp (${formatSelect.value})...</span>`;
+
+            // Simulated response for UI demonstration
+            setTimeout(() => {
+                statusText.innerHTML = `<span>✅ Ready! To execute backend download, connect this frontend to a yt-dlp wrapper API.</span>`;
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
