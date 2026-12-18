@@ -1,57 +1,223 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mego - Video Downloader</title>
-    <style>
-        :root {
-            --primary: #8b5cf6;
-            --pink: #ec4899;
-            --orange: #f97316;
-            --bg-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        body { background: var(--bg-gradient); min-height: 100vh; color: white; display: flex; flex-direction: column; align-items: center; }
-
-        .container { max-width: 700px; width: 100%; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
-
-        /* Headline */
-        header { text-align: center; margin: 1rem 0 2rem; }
-        h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem; }
-        .underline-orange { border-bottom: 3px solid var(--orange); }
-
-        /* Card */
-        .card { width: 100%; background: white; border-radius: 1.5rem; padding: 2rem; color: #1e293b; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; }
-
-        /* Platforms Grid */
-        .platforms-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; margin-top: 1rem; }
-        .platform { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-size: 0.7rem; font-weight: 600; }
-        .platform-icon { width: 45px; height: 45px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .platform-icon svg { width: 24px; height: 24px; }
-    </style>
+<meta charset="utf-8">
+<title>Mego – Video Downloader</title>
+<meta name="claude:search" content="Mobile video downloader app screen called Mego. Paste a video link, choose quality and format, and tap Fetch Download. Vibrant purple, pink and orange gradient with glass chips, white cards and a bottom tab bar. Similar to a video saver or downloader app UI.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--card:#fff;--ink:#1e1b3a;--muted:#6b6a86;--field:#eeeaf9;--line:#dcd6f0;--nav:#fff;--sheet:#f6f3fd;--pp:#6d28d9;--pk:#ec4899;--or:#f97316;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#1f1a3d;--ink:#f3f0ff;--muted:#a9a5cc;--field:#2a2450;--line:#3a3366;--nav:#1a1535;--sheet:#1a1535}}
+:root[data-theme="dark"]{--card:#1f1a3d;--ink:#f3f0ff;--muted:#a9a5cc;--field:#2a2450;--line:#3a3366;--nav:#1a1535;--sheet:#1a1535}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{font-family:Inter,Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;background:#2a0f5c;color:var(--ink);display:flex;justify-content:center;min-height:100vh}
+.app{position:relative;width:100%;max-width:430px;min-height:100vh;overflow:hidden;background:linear-gradient(160deg,#6d28d9 0%,#a626c9 30%,#ec4899 58%,#f97316 100%);display:flex;flex-direction:column;padding-bottom:84px}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none}
+.b1{width:300px;height:300px;right:-90px;top:150px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.05) 70%)}
+.b2{width:420px;height:200px;left:-80px;top:330px;background:rgba(255,255,255,.12);border-radius:50% 50% 0 0}
+.b3{width:360px;height:360px;left:-140px;bottom:60px;background:rgba(249,115,22,.55);filter:blur(40px)}
+.star{position:absolute;color:#fff;opacity:.8;font-size:14px;pointer-events:none}
+.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0;color:#fff;font-weight:600;font-size:15px;position:relative}
+.status svg{width:18px;height:18px;fill:#fff;margin-left:6px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 0;position:relative}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;background:#fff;border-radius:12px;display:grid;place-items:center}
+.logo svg{width:26px;height:26px}
+.brand b{font-size:32px;color:#fff;font-weight:800;letter-spacing:-.5px}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--or);align-self:flex-end;margin-bottom:9px}
+.glass{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(60,20,120,.18)}
+.menu{width:54px;height:40px;border-radius:14px;display:grid;place-items:center;border:0;cursor:pointer}
+.menu span{display:block;width:20px;height:2px;background:#fff;border-radius:2px;box-shadow:0 6px 0 #fff,0 -6px 0 #fff;opacity:.9}
+.chip{position:absolute;left:10px;top:118px;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;border-radius:16px;font-size:12px;line-height:1.25;color:#2a2150;background:rgba(255,255,255,.55);transition:opacity .3s,transform .3s;z-index:3;animation:float 5s ease-in-out infinite}
+.chip.off{opacity:0;transform:translateY(-8px);pointer-events:none}
+.chip .ok{width:28px;height:28px;border-radius:9px;background:#22c55e;display:grid;place-items:center;color:#fff;font-size:15px}
+.chip b{display:block;font-weight:600;font-size:13px}.chip small{color:#5c5878;font-size:11.5px}
+h1{color:#fff;font-size:44px;line-height:1.13;letter-spacing:-1px;font-weight:800;padding:78px 24px 0;position:relative;max-width:360px}
+.ul{position:relative;display:inline-block}
+.ul svg{position:absolute;left:-6px;bottom:-12px;width:112%;height:14px}
+.sub{color:rgba(255,255,255,.82);font-size:18px;line-height:1.45;padding:34px 24px 0;max-width:290px;position:relative}
+.arrow{position:absolute;right:62px;top:268px;width:48px;height:76px}
+.tag{position:absolute;right:6px;top:156px;width:130px;padding:12px;border-radius:20px;text-align:center;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.3);animation:float 6s ease-in-out infinite;z-index:2;transform:rotate(3deg)}
+.tag svg{width:36px;height:36px;margin-bottom:4px;stroke:#ff7a3d;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tag small{display:block;font-weight:500;font-size:11px;opacity:.95}.tag small:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#22c55e;margin-right:4px}
+.main{margin:30px 20px 0;background:var(--card);border-radius:32px;padding:22px 18px 16px;box-shadow:0 20px 50px rgba(60,20,120,.3);position:relative}
+.lbl{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;margin-bottom:12px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lbl svg{color:var(--pp)}
+.input{display:flex;align-items:center;gap:10px;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px;height:58px;transition:border-color .2s,box-shadow .2s}
+.input:focus-within{border-color:var(--pp);box-shadow:0 0 0 3px rgba(109,40,217,.2)}
+.input.bad{border-color:#ef4444}
+.input svg{color:var(--muted);flex:none}
+.input input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;color:var(--ink);outline:0}
+.input input::placeholder{color:var(--muted)}
+.paste{border:0;border-radius:12px;padding:0 18px;height:100%;background:linear-gradient(135deg,rgba(109,40,217,.18),rgba(236,72,153,.2));color:#c0267f;font:inherit;font-weight:700;font-size:17px;cursor:pointer;transition:transform .15s}
+.paste:active{transform:scale(.95)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.row label{font-weight:700;font-size:17px;display:block;margin-bottom:8px}
+.sel{position:relative;border:1px solid var(--line);border-radius:16px;height:66px;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--card)}
+.sel>svg:first-child{color:var(--pp);width:28px;height:28px;flex:none}
+.sel.f>svg:first-child{color:var(--or)}
+.sel .t{line-height:1.2;flex:1;min-width:0}.sel .t b{font-size:21px;font-weight:600;display:block}.sel .t small{color:var(--muted);font-size:15px}
+.sel .chev{width:18px;height:18px;flex:none}
+.sel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.go{margin-top:22px;width:100%;height:62px;border:0;border-radius:20px;background:linear-gradient(90deg,#6d28d9,#ec4899 55%,#f59e0b);color:#fff;font:inherit;font-weight:700;font-size:23px;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer;box-shadow:0 12px 24px rgba(236,72,153,.35);transition:transform .15s,filter .2s}
+.go:hover{filter:brightness(1.06)}.go:active{transform:scale(.98)}
+.go:disabled{opacity:.9;cursor:progress}
+.go .circ{width:32px;height:32px;border:2px solid #fff;border-radius:50%;display:grid;place-items:center}
+.go .circ svg{width:18px;height:18px}
+.spin{animation:spin .8s linear infinite}
+.perks{display:flex;justify-content:center;gap:16px;margin-top:14px;font-size:15px;color:var(--muted)}
+.perks span:before{content:"✓";color:var(--pp);margin-right:5px}
+.msg{text-align:center;font-size:14px;margin-top:10px;color:var(--muted);min-height:18px}
+.msg.ok{color:#16a34a;font-weight:600}.msg.err{color:#dc2626}
+.lower{background:var(--sheet);margin-top:-6px;flex:1;position:relative}
+.sheet{margin:0 0;padding:34px 0 0}
+.plat-h{text-align:center;font-weight:700;font-size:21px;margin-bottom:22px}
+.plats{display:flex;justify-content:space-between;padding:0 18px}
+.plat{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;width:52px;text-align:center}
+.plat .c{width:50px;height:50px;border-radius:50%;background:var(--card);box-shadow:0 4px 14px rgba(60,20,120,.16);display:grid;place-items:center}
+.plat .c svg{width:28px;height:28px}
+.feat{display:flex;justify-content:space-around;margin-top:46px;padding:0 10px 24px;text-align:center}
+.feat div{display:flex;flex-direction:column;align-items:center;gap:2px;width:110px}
+.feat .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:24px;margin-bottom:8px}
+.feat b{font-size:19px;font-weight:600}.feat small{color:var(--muted);font-size:15px}
+.mp3{position:absolute;left:12px;bottom:112px;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:16px;font-size:12px;color:#2a2150;background:rgba(255,255,255,.6);z-index:3;animation:float 5.5s ease-in-out infinite}
+.mp3 .n{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#6d28d9,#ec4899);display:grid;place-items:center;color:#fff;font-size:18px}
+.mp3 b{display:block;font-size:15px;font-weight:600}.mp3 small{color:#5c5878;font-size:13px}
+.fab{position:absolute;right:-6px;top:-72px;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;z-index:3;animation:float 6.5s ease-in-out infinite}
+.fab .pl{width:56px;height:56px;border-radius:50%;background:#6d4ff0;display:grid;place-items:center;box-shadow:0 8px 18px rgba(109,79,240,.5)}
+.fab .pl svg{width:26px;height:26px;fill:#fff;margin-left:3px}
+.fab .bd{position:absolute;right:2px;bottom:4px;width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#6d4ff0;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--nav);border-radius:28px 28px 0 0;padding:14px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(60,20,120,.18);z-index:10}
+nav .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:16px;color:var(--muted);cursor:pointer;padding:2px}
+nav button svg{width:30px;height:30px}
+nav button.on{color:var(--pp);font-weight:600}
+nav button.on svg{stroke:url(#g)}
+nav .home{width:134px;height:5px;border-radius:3px;background:var(--ink);margin:10px auto 0}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (max-width:380px){h1{font-size:38px}.plat{font-size:12px;width:44px}.plat .c{width:44px;height:44px}}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Download any video in <span class="underline-orange">seconds</span>.</h1>
-        </header>
-        <div class="card">
-            <!-- Form logic stays same as before -->
-            <input type="url" id="videoUrl" placeholder="Paste link..." style="width:100%; padding:1rem; border-radius:0.5rem; border:1px solid #ddd; margin-bottom:1rem;">
-            <button id="downloadBtn" style="width:100%; padding:1rem; background:var(--orange); color:white; border:none; border-radius:0.5rem; cursor:pointer;">Fetch / Download</button>
-        </div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg>
+<div class="app">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <span class="star" style="right:26px;top:96px;font-size:22px">✦</span>
+  <span class="star" style="left:60px;top:560px;font-size:9px">●</span>
+  <span class="star" style="right:40px;top:760px;font-size:8px">✦</span>
+  <span class="star" style="left:20px;top:760px;font-size:10px">✦</span>
 
-        <div class="platforms-grid">
-            <!-- Example: YouTube -->
-            <div class="platform"><div class="platform-icon"><svg viewBox="0 0 24 24" fill="#FF0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.377.505 9.377.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></div>YouTube</div>
-            <!-- Add others... -->
-        </div>
+  <div class="status"><span>9:41</span><span style="display:flex;align-items:center"><svg viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg><svg viewBox="0 0 24 24"><path d="M12 19l-3-3a4.2 4.2 0 016 0zM5 11a10 10 0 0114 0l-2 2a7 7 0 00-10 0zM1.5 7.5a15 15 0 0121 0l-2 2a12 12 0 00-17 0z"/></svg><svg viewBox="0 0 28 24" style="width:26px"><rect x="1" y="6" width="24" height="12" rx="4" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="3.5" y="8.5" width="19" height="7" rx="2.5"/></svg></span></div>
+
+  <header>
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset=".6" stop-color="#ec4899"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="9" fill="url(#lg)"/><path d="M12 9.5l11 6.5-11 6.5z" fill="#fff"/></svg></div>
+      <b>Mego</b><i></i>
     </div>
+    <button class="glass menu" aria-label="Menu"><span></span></button>
+  </header>
 
-    <script>
-        // Existing download logic ...
-        document.getElementById('downloadBtn').onclick = async () => { /* ... */ };
-    </script>
+  <div class="glass chip off" id="chip"><div class="ok">✓</div><div><b>Link detected!</b><small id="chipUrl">youtube.com/watch…</small></div></div>
+  <div class="glass tag"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7.5v7M8.8 11.8l3.2 3.2 3.2-3.2"/></svg><div id="tagTxt">1080p MP4</div><small>Ready to save</small></div>
+
+  <h1>Download any video in <span class="ul">seconds.<svg viewBox="0 0 200 14" preserveAspectRatio="none"><path d="M3 9c40-6 110-8 194-3" fill="none" stroke="#fb923c" stroke-width="3.5" stroke-linecap="round"/></svg></span></h1>
+  <p class="sub">Paste a link, pick your quality and save it straight to your device.</p>
+  <svg class="arrow" viewBox="0 0 48 76" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4c34 10 40 40 18 66M28 70l-12-9M28 70l5-14" opacity=".9"/></svg>
+
+  <section class="main">
+    <div class="lbl"><svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>Video URL</div>
+    <div class="input" id="box">
+      <svg class="i" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg>
+      <input id="url" type="url" inputmode="url" placeholder="Paste video link here…" autocomplete="off" aria-label="Video URL">
+      <button class="paste" id="paste" type="button">Paste</button>
+    </div>
+    <div class="row">
+      <div><label for="q">Quality</label>
+        <div class="sel"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M12 17v4M8.5 9.5l2 3 2-3M15 9.5v3"/></svg>
+          <div class="t"><b id="qB">1080p</b><small id="qS">Full HD</small></div>
+          <svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          <select id="q"><option value="360p|SD">360p</option><option value="480p|SD">480p</option><option value="720p|HD">720p</option><option value="1080p|Full HD" selected>1080p</option><option value="2K|QHD">2K</option><option value="4K|Ultra HD">4K</option></select></div></div>
+      <div><label for="f">Format</label>
+        <div class="sel f"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M8 5V3.5M16 5V3.5M11 13l3 2-3 2z"/></svg>
+          <div class="t"><b id="fB">MP4</b><small id="fS">Video</small></div>
+          <svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+          <select id="f"><option value="MP4|Video" selected>MP4</option><option value="WEBM|Video">WEBM</option><option value="MP3|Audio">MP3 Audio</option></select></div></div>
+    </div>
+    <button class="go" id="go" type="button"><span class="circ"><svg class="i" viewBox="0 0 24 24" id="goI"><path d="M12 5v10M7.5 11l4.5 4.5 4.5-4.5"/></svg></span><span id="goT">Fetch Download</span><svg class="i" viewBox="0 0 24 24" id="goA"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <div class="perks"><span>Free</span><span>No sign-up</span><span>No limit</span></div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="lower">
+    <div class="glass fab" style="right:8px"><div class="pl"><svg viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z"/></svg></div><div class="bd"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg></div></div>
+    <div class="sheet">
+      <div class="plat-h">Supported platforms</div>
+      <div class="plats">
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="5" fill="#f00"/><path d="M10 8.7l5.3 3.3-5.3 3.3z" fill="#fff"/></svg></div>YouTube</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="#e1306c"/></svg></div>Instagram</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24"><path d="M16 3c.3 2.3 1.7 3.9 4 4v3.2c-1.5 0-2.9-.4-4-1.2v6.3a6 6 0 11-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 102 2.6V3z" fill="#111"/></svg></div>TikTok</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24"><path d="M17.8 3h3L14.2 10.6 22 21h-6.1l-4.8-6.3L5.6 21h-3l7.1-8.1L2.2 3h6.2l4.3 5.8zm-1 16.2h1.7L7.4 4.7H5.6z" fill="#111"/></svg></div>X / Twitter</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1877f2"/><path d="M13.2 21.5v-7.4h2.5l.4-2.9h-2.9V9.4c0-.8.3-1.4 1.4-1.4h1.6V5.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.1H7.8v2.9h2.5v7.4z" fill="#fff"/></svg></div>Facebook</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#6d4ff0"/><path d="M10 8.2l5.5 3.8-5.5 3.8z" fill="#fff"/></svg></div>Vimeo</div>
+        <div class="plat"><div class="c"><svg viewBox="0 0 24 24" fill="#333"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></div>More</div>
+      </div>
+      <div class="feat">
+        <div><span class="ic" style="background:rgba(109,79,240,.14);color:#7c5cf0">⚡</span><b>Super Fast</b><small>Lightning downloads</small></div>
+        <div><span class="ic" style="background:rgba(236,72,153,.14);color:#ec4899">🛡</span><b>No Watermark</b><small>Clean videos</small></div>
+        <div><span class="ic" style="background:rgba(249,115,22,.14);color:#f97316">💎</span><b>HD Quality</b><small>Up to 4K</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="glass mp3"><div class="n">♫</div><div><b>MP3 Audio</b><small>Also supported</small></div></div>
+</div>
+
+<nav aria-label="Main">
+  <div class="tabs">
+    <button class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+    <button><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14"/></svg>Download</button>
+    <button><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</button>
+    <button><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
+  </div>
+  <div class="home"></div>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const url=$('url'),chip=$('chip'),box=$('box'),msg=$('msg'),go=$('go');
+const valid=v=>{try{const u=new URL(v.trim());return /^https?:$/.test(u.protocol)&&u.hostname.includes('.')}catch(e){return false}};
+function check(){
+  const v=url.value.trim();
+  box.classList.toggle('bad',v.length>6&&!valid(v));
+  if(valid(v)){const u=new URL(v);$('chipUrl').textContent=(u.hostname.replace(/^www\./,'')+u.pathname).slice(0,22)+'…';chip.classList.remove('off')}
+  else chip.classList.add('off');
+}
+url.addEventListener('input',check);
+$('paste').addEventListener('click',async()=>{
+  try{const t=await navigator.clipboard.readText();url.value=t;check();}
+  catch(e){url.focus();msg.className='msg err';msg.textContent='Clipboard is blocked. Paste the link manually.'}
+});
+function sync(){
+  const [qb,qs]=$('q').value.split('|'),[fb,fs]=$('f').value.split('|');
+  $('qB').textContent=qb;$('qS').textContent=qs;$('fB').textContent=fb;$('fS').textContent=fs;
+  $('tagTxt').textContent=qb+' '+fb;
+}
+$('q').addEventListener('change',sync);$('f').addEventListener('change',sync);
+go.addEventListener('click',()=>{
+  msg.className='msg';
+  if(!valid(url.value)){msg.className='msg err';msg.textContent='Enter a valid video link first.';url.focus();return}
+  go.disabled=true;$('goT').textContent='Fetching…';
+  $('goI').classList.add('spin');$('goI').innerHTML='<path d="M12 3a9 9 0 109 9"/>';
+  setTimeout(()=>{
+    go.disabled=false;$('goI').classList.remove('spin');$('goI').innerHTML='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+    $('goT').textContent='Ready to save';msg.className='msg ok';msg.textContent='Done (demo): '+$('tagTxt').textContent+' is ready.';
+    setTimeout(()=>{$('goT').textContent='Fetch Download';$('goI').innerHTML='<path d="M12 5v10M7.5 11l4.5 4.5 4.5-4.5"/>'},2500);
+  },1800);
+});
+</script>
 </body>
 </html>
