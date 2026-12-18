@@ -6,14 +6,17 @@
     <title>Mego - Video Downloader</title>
     <style>
         :root {
-            --bg-color: #0f172a;
-            --card-bg: #1e293b;
-            --text-color: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent: #3b82f6;
-            --accent-hover: #2563eb;
-            --border: #334155;
-            --success: #22c55e;
+            --primary: #f43f5e;
+            --primary-light: #fb7185;
+            --secondary: #d946ef;
+            --accent: #f97316;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --bg-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+            --card-bg: #ffffff;
+            --input-bg: #f8fafc;
+            --border: #e2e8f0;
+            --success: #10b981;
             --error: #ef4444;
         }
 
@@ -21,138 +24,164 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-dark);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
             align-items: center;
             padding: 2rem 1rem;
         }
 
         .container {
             width: 100%;
-            max-width: 650px;
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
+            max-width: 600px;
+            margin-top: 4rem;
         }
 
         header {
             text-align: center;
-            margin-top: 2rem;
+            margin-bottom: 2.5rem;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         header h1 {
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #60a5fa, #a78bfa);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 3.5rem;
+            font-weight: 900;
+            letter-spacing: -0.05em;
             margin-bottom: 0.5rem;
         }
 
         header p {
-            color: var(--text-muted);
             font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 500;
         }
 
         .card {
             background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 1rem;
-            padding: 2rem;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            transition: transform 0.3s ease;
         }
 
         .input-group {
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 1.5rem;
         }
 
         .url-input-wrapper {
-            display: flex;
-            gap: 0.5rem;
+            position: relative;
         }
 
         input[type="url"] {
-            flex: 1;
-            background-color: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 0.85rem 1rem;
-            color: var(--text-color);
-            font-size: 1rem;
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: 1rem;
+            padding: 1rem 1.25rem;
+            color: var(--text-dark);
+            font-size: 1.1rem;
             outline: none;
-            transition: border-color 0.2s;
+            transition: all 0.2s;
         }
 
         input[type="url"]:focus {
-            border-color: var(--accent);
-        }
-
-        button {
-            background-color: var(--accent);
-            color: white;
-            border: none;
-            border-radius: 0.5rem;
-            padding: 0.85rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s, transform 0.1s;
-        }
-
-        button:hover {
-            background-color: var(--accent-hover);
-        }
-
-        button:active {
-            transform: scale(0.98);
+            border-color: var(--secondary);
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
         }
 
         .options {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 1.25rem;
         }
 
         .option-group {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
+            gap: 0.5rem;
         }
 
         label {
-            font-size: 0.85rem;
+            font-size: 0.875rem;
             color: var(--text-muted);
-            font-weight: 500;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         select {
-            background-color: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 0.5rem;
-            padding: 0.7rem;
-            color: var(--text-color);
-            font-size: 0.95rem;
+            background-color: var(--input-bg);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            color: var(--text-dark);
+            font-size: 1rem;
+            font-weight: 500;
             outline: none;
             cursor: pointer;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='Length19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.25rem;
+        }
+
+        select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 1rem;
+            padding: 1.125rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.3);
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(244, 63, 94, 0.4);
+            opacity: 0.95;
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #cbd5e1;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .info-box {
             margin-top: 1.5rem;
             padding: 1rem;
-            background-color: rgba(59, 130, 246, 0.1);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            border-radius: 0.5rem;
+            border-radius: 0.75rem;
+            background-color: #f8fafc;
+            border: 1px dashed #e2e8f0;
+            text-align: center;
             display: none;
         }
 
@@ -161,41 +190,47 @@
         }
 
         .status-text {
-            font-size: 0.95rem;
-            color: #93c5fd;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dark);
         }
 
         .features {
             display: flex;
             justify-content: center;
-            gap: 2rem;
-            margin-top: 1rem;
-            color: var(--text-muted);
-            font-size: 0.85rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-top: 2rem;
+            color: white;
         }
 
         .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
         }
 
         footer {
-            margin-top: 2rem;
-            color: var(--text-muted);
-            font-size: 0.85rem;
+            margin-top: auto;
+            padding: 2rem;
+            color: white;
+            font-size: 0.875rem;
+            opacity: 0.8;
             text-align: center;
         }
 
-        @media (max-width: 600px) {
-            .url-input-wrapper {
-                flex-direction: column;
-            }
+        @media (max-width: 480px) {
             .options {
                 grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 2.75rem;
+            }
+            .card {
+                padding: 1.5rem;
             }
         }
     </style>
@@ -204,48 +239,49 @@
     <div class="container">
         <header>
             <h1>Mego</h1>
-            <p>High-powered video downloader powered by yt-dlp</p>
+            <p>Supercharge your video downloads</p>
         </header>
 
         <div class="card">
             <div class="input-group">
                 <div class="url-input-wrapper">
-                    <input type="url" id="videoUrl" placeholder="Paste YouTube, Vimeo, or video URL here..." required>
-                    <button id="downloadBtn">Fetch / Download</button>
+                    <input type="url" id="videoUrl" placeholder="Paste link here..." required>
                 </div>
 
                 <div class="options">
                     <div class="option-group">
-                        <label for="formatSelect">Format / Quality</label>
+                        <label for="formatSelect">Format</label>
                         <select id="formatSelect">
-                            <option value="best">Best Quality (Video + Audio)</option>
-                            <option value="1080p">1080p MP4</option>
-                            <option value="720p">720p MP4</option>
-                            <option value="audio">Audio Only (MP3)</option>
+                            <option value="best">Best Quality</option>
+                            <option value="1080p">1080p Video</option>
+                            <option value="720p">720p Video</option>
+                            <option value="audio">MP3 Audio</option>
                         </select>
                     </div>
                     <div class="option-group">
                         <label for="subtitlesSelect">Subtitles</label>
                         <select id="subtitlesSelect">
                             <option value="none">None</option>
-                            <option value="embed">Embed Subtitles</option>
-                            <option value="srt">Download .srt</option>
+                            <option value="embed">Embed</option>
+                            <option value="srt">SRT File</option>
                         </select>
                     </div>
                 </div>
+
+                <button id="downloadBtn">Download Now</button>
             </div>
 
             <div id="infoBox" class="info-box">
                 <div class="status-text" id="statusText">
-                    <span>Ready to parse URL with yt-dlp backend.</span>
+                    Ready to download.
                 </div>
             </div>
         </div>
 
         <div class="features">
-            <div class="feature-item">⚡ Fast extraction</div>
-            <div class="feature-item">🔒 Secure & Private</div>
-            <div class="feature-item">🎬 1000+ Sites Supported</div>
+            <div class="feature-item">⚡ Ultra Fast</div>
+            <div class="feature-item">🛡️ Secure</div>
+            <div class="feature-item">🌐 1000+ Sites</div>
         </div>
     </div>
 
@@ -264,7 +300,6 @@
         downloadBtn.addEventListener('click', async () => {
             const url = videoUrl.value.trim();
             if (!url) {
-                alert('Please enter a valid video URL');
                 videoUrl.focus();
                 return;
             }
@@ -273,9 +308,10 @@
             const subtitles = subtitlesSelect.value;
 
             infoBox.classList.add('active');
-            statusText.innerHTML = `<span>⏳ Starting download (${format})...</span>`;
+            statusText.textContent = `⏳ Processing your ${format} download...`;
+            statusText.style.color = 'var(--text-dark)';
             downloadBtn.disabled = true;
-            downloadBtn.textContent = 'Downloading...';
+            downloadBtn.textContent = 'Working...';
 
             try {
                 const response = await fetch('/api/download', {
@@ -291,15 +327,13 @@
                     throw new Error(error.error || 'Download failed');
                 }
 
-                // Get filename from Content-Disposition header if available
                 const contentDisposition = response.headers.get('Content-Disposition');
-                let filename = 'video';
+                let filename = 'mego-video';
                 if (contentDisposition) {
                     const match = contentDisposition.match(/filename="(.+)"/);
                     if (match) filename = match[1];
                 }
 
-                // Stream the response to a blob and trigger download
                 const blob = await response.blob();
                 const downloadUrl = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -310,13 +344,15 @@
                 window.URL.revokeObjectURL(downloadUrl);
                 document.body.removeChild(a);
 
-                statusText.innerHTML = `<span style="color: var(--success);">✅ Download complete!</span>`;
+                statusText.textContent = '✅ Download complete!';
+                statusText.style.color = 'var(--success)';
             } catch (err) {
                 console.error('Download error:', err);
-                statusText.innerHTML = `<span style="color: var(--error);">❌ Error: ${err.message}</span>`;
+                statusText.textContent = `❌ ${err.message}`;
+                statusText.style.color = 'var(--error)';
             } finally {
                 downloadBtn.disabled = false;
-                downloadBtn.textContent = 'Fetch / Download';
+                downloadBtn.textContent = 'Download Now';
             }
         });
     </script>
