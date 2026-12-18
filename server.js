@@ -61,6 +61,16 @@ app.post('/api/download', (req, res) => {
         args.push('-f', 'bv*[height<=720]+ba/b[height<=720][acodec!=none]/b');
         args.push('--merge-output-format', 'mp4');
         args.push('--postprocessor-args', 'ffmpeg:-c:v libx264 -c:a aac');
+    } else if (format === '480p') {
+        // 480p: best video up to 480p + best audio, fallback, merge to mp4, force H.264/AAC
+        args.push('-f', 'bv*[height<=480]+ba/b[height<=480][acodec!=none]/b');
+        args.push('--merge-output-format', 'mp4');
+        args.push('--postprocessor-args', 'ffmpeg:-c:v libx264 -c:a aac');
+    } else if (format === '360p') {
+        // 360p: best video up to 360p + best audio, fallback, merge to mp4, force H.264/AAC
+        args.push('-f', 'bv*[height<=360]+ba/b[height<=360][acodec!=none]/b');
+        args.push('--merge-output-format', 'mp4');
+        args.push('--postprocessor-args', 'ffmpeg:-c:v libx264 -c:a aac');
     } else {
         // best: best video + best audio (require audio), fallback to best with audio, merge to mp4, force H.264/AAC
         args.push('-f', 'bv*+ba/b[acodec!=none]/b');

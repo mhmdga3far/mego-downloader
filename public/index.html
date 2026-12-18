@@ -137,9 +137,9 @@ nav .home{width:134px;height:5px;border-radius:3px;background:var(--ink);margin:
     <div class="row">
       <div><label for="q">Quality</label>
         <div class="sel"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8M12 17v4M8.5 9.5l2 3 2-3M15 9.5v3"/></svg>
-          <div class="t"><b id="qB">1080p</b><small id="qS">Full HD</small></div>
+          <div class="t"><b id="qB">Best</b><small id="qS">Auto</small></div>
           <svg class="i chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-          <select id="q"><option value="360p|SD">360p</option><option value="480p|SD">480p</option><option value="720p|HD">720p</option><option value="1080p|Full HD" selected>1080p</option><option value="2K|QHD">2K</option><option value="4K|Ultra HD">4K</option></select></div></div>
+          <select id="q"><option value="best|Auto" selected>Best</option><option value="360p|SD">360p</option><option value="480p|SD">480p</option><option value="720p|HD">720p</option><option value="1080p|Full HD">1080p</option><option value="2K|QHD">2K</option><option value="4K|Ultra HD">4K</option></select></div></div>
       <div><label for="f">Format</label>
         <div class="sel f"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M8 5V3.5M16 5V3.5M11 13l3 2-3 2z"/></svg>
           <div class="t"><b id="fB">MP4</b><small id="fS">Video</small></div>
@@ -200,7 +200,7 @@ go.addEventListener('click', async () => {
     return;
   }
 
-  const quality = $('q').value.split('|')[0]; // e.g., "1080p", "720p", "MP3"
+  const quality = $('q').value.split('|')[0]; // e.g., "best", "1080p", "720p", "MP3"
   const format = $('f').value.split('|')[0];   // e.g., "MP4", "MP3"
 
   let backendFormat = 'best';
@@ -210,7 +210,12 @@ go.addEventListener('click', async () => {
     backendFormat = '1080p';
   } else if (quality === '720p') {
     backendFormat = '720p';
+  } else if (quality === '480p') {
+    backendFormat = '480p';
+  } else if (quality === '360p') {
+    backendFormat = '360p';
   }
+  // "best" stays as 'best'
 
   go.disabled = true;
   $('goT').textContent = 'Downloading…';
