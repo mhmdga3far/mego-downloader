@@ -69,7 +69,6 @@ app.post('/api/download', (req, res) => {
 
     let errorOutput = '';
     let finalFileName = `video.${fileExt}`;
-    let downloadCompleted = false; // Track if yt-dlp finished successfully
 
     // Capture stderr for error handling and filename extraction
     ytDlp.stderr.on('data', (data) => {
@@ -89,7 +88,6 @@ app.post('/api/download', (req, res) => {
     });
 
     ytDlp.on('close', (code) => {
-        downloadCompleted = true;
         if (code === 0) {
             // Check if file exists and has content
             if (fs.existsSync(tempFilePath)) {
@@ -155,26 +153,6 @@ app.post('/api/download', (req, res) => {
         if (!res.headersSent) {
             res.status(500).json({ success: false, error: `Failed to start download: ${err.message}` });
         }
-    });
-
-    // Handle client disconnect - only kill yt-dlp if download hasn't completed
-    req.on('close', () => {
-        if (!downloadCompleted) {
-            // Download still in progress - kill yt-dlp and clean up
-            ytDlp.kill('SIGTERM');
-            if (fs.existsSync(tempFilePath)) {
-                fs.unlink(tempFilePath, () => {});
-            }
-            console.log('[Mego] Client disconnected during download, killed yt-dlp and cleaned up temp file');
-        } else if (downloadCompleted && !res.headersSent) {
-            // Download completed but client disconnected before file could be sent
-            // Clean up temp file since it won't be sent
-            if (fs.existsSync(tempFilePath)) {
-                fs.unlink(tempFilePath, () => {});
-            }
-            console.log('[Mego] Client disconnected after download completed, cleaned up temp file');
-        }
-        // If downloadCompleted and headersSent, file is being sent - let res.download handle cleanup
     });
 });
 
