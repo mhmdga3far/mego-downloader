@@ -7,6 +7,9 @@ const ffmpegStatic = require('ffmpeg-static');
 const app = express();
 const PORT = process.env.PORT || 7860;
 
+// Determine ffmpeg path: Docker uses system ffmpeg, local uses ffmpeg-static
+const ffmpegPath = fs.existsSync('/usr/bin/ffmpeg') ? '/usr/bin/ffmpeg' : ffmpegStatic;
+
 // Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -27,6 +30,7 @@ app.post('/api/download', (req, res) => {
     }
 
     console.log(`[Mego] Starting download for: ${url} [Format: ${format}]`);
+    console.log(`[Mego] Using ffmpeg at: ${ffmpegPath}`);
 
     // Fallback to system yt-dlp if running in Docker, otherwise local executable
     const ytDlpPath = fs.existsSync(path.join(__dirname, 'yt-dlp.exe'))
@@ -43,7 +47,7 @@ app.post('/api/download', (req, res) => {
 
     const tempFilePath = path.join(downloadsDir, `mego-${tempId}.${fileExt}`);
 
-    let args = [url, '-o', tempFilePath, '--no-playlist', '--ffmpeg-location', ffmpegStatic];
+    let args = [url, '-o', tempFilePath, '--no-playlist', '--ffmpeg-location', ffmpegPath];
 
     if (format === 'audio') {
         args.push('-x', '--audio-format', 'mp3');
@@ -121,7 +125,16 @@ app.post('/api/download', (req, res) => {
                 res.status(500).json({ success: false, error: 'Download failed - file not created' });
             }
         } else {
-            const errorMsg = errorOutput || 'Download failed';
+            // Extract meaningful error from yt-dlp output
+            let errorMsg = errorOutput || 'Download failed';
+
+            // Clean up error message - get the last meaningful line
+            const errorLines = errorOutput.split('\n').filter(line => line.trim());
+            const lastError = errorLines[errorLines.length - 1]?.trim();
+            if (lastError) {
+                errorMsg = lastError;
+            }
+
             console.error(`[Mego] Download failed with code ${code}: ${errorMsg}`);
             // Clean up temp file if it exists
             if (fs.existsSync(tempFilePath)) {
