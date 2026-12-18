@@ -259,8 +259,9 @@
         const infoBox = document.getElementById('infoBox');
         const statusText = document.getElementById('statusText');
         const formatSelect = document.getElementById('formatSelect');
+        const subtitlesSelect = document.getElementById('subtitlesSelect');
 
-        downloadBtn.addEventListener('click', () => {
+        downloadBtn.addEventListener('click', async () => {
             const url = videoUrl.value.trim();
             if (!url) {
                 alert('Please enter a valid video URL');
@@ -268,13 +269,55 @@
                 return;
             }
 
-            infoBox.classList.add('active');
-            statusText.innerHTML = `<span>⏳ Processing link with yt-dlp (${formatSelect.value})...</span>`;
+            const format = formatSelect.value;
+            const subtitles = subtitlesSelect.value;
 
-            // Simulated response for UI demonstration
-            setTimeout(() => {
-                statusText.innerHTML = `<span>✅ Ready! To execute backend download, connect this frontend to a yt-dlp wrapper API.</span>`;
-            }, 1500);
+            infoBox.classList.add('active');
+            statusText.innerHTML = `<span>⏳ Starting download (${format})...</span>`;
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Downloading...';
+
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, format, subtitles }),
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Download failed');
+                }
+
+                // Get filename from Content-Disposition header if available
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'video';
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename="(.+)"/);
+                    if (match) filename = match[1];
+                }
+
+                // Stream the response to a blob and trigger download
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                document.body.removeChild(a);
+
+                statusText.innerHTML = `<span style="color: var(--success);">✅ Download complete!</span>`;
+            } catch (err) {
+                console.error('Download error:', err);
+                statusText.innerHTML = `<span style="color: var(--error);">❌ Error: ${err.message}</span>`;
+            } finally {
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = 'Fetch / Download';
+            }
         });
     </script>
 </body>

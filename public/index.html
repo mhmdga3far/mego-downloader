@@ -117,11 +117,6 @@
             transform: scale(0.98);
         }
 
-        button:disabled {
-            background-color: var(--border);
-            cursor: not-allowed;
-        }
-
         .options {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -216,7 +211,7 @@
             <div class="input-group">
                 <div class="url-input-wrapper">
                     <input type="url" id="videoUrl" placeholder="Paste YouTube, Vimeo, or video URL here..." required>
-                    <button id="downloadBtn">Download Now</button>
+                    <button id="downloadBtn">Fetch / Download</button>
                 </div>
 
                 <div class="options">
@@ -242,7 +237,7 @@
 
             <div id="infoBox" class="info-box">
                 <div class="status-text" id="statusText">
-                    <span>Ready.</span>
+                    <span>Ready to parse URL with yt-dlp backend.</span>
                 </div>
             </div>
         </div>
@@ -274,9 +269,13 @@
                 return;
             }
 
-            downloadBtn.disabled = true;
+            const format = formatSelect.value;
+            const subtitles = subtitlesSelect.value;
+
             infoBox.classList.add('active');
-            statusText.innerHTML = `<span>⏳ Requesting download from Mego backend...</span>`;
+            statusText.innerHTML = `<span>⏳ Starting download (${format})...</span>`;
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Downloading...';
 
             try {
                 const response = await fetch('/api/download', {
@@ -284,24 +283,40 @@
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({
-                        url: url,
-                        format: formatSelect.value,
-                        subtitles: subtitlesSelect.value
-                    })
+                    body: JSON.stringify({ url, format, subtitles }),
                 });
 
-                const result = await response.json();
-
-                if (result.success) {
-                    statusText.innerHTML = `<span style="color: #4ade80">✅ ${result.message}</span>`;
-                } else {
-                    statusText.innerHTML = `<span style="color: #f87171">❌ Error: ${result.error}</span>`;
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'Download failed');
                 }
+
+                // Get filename from Content-Disposition header if available
+                const contentDisposition = response.headers.get('Content-Disposition');
+                let filename = 'video';
+                if (contentDisposition) {
+                    const match = contentDisposition.match(/filename="(.+)"/);
+                    if (match) filename = match[1];
+                }
+
+                // Stream the response to a blob and trigger download
+                const blob = await response.blob();
+                const downloadUrl = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(downloadUrl);
+                document.body.removeChild(a);
+
+                statusText.innerHTML = `<span style="color: var(--success);">✅ Download complete!</span>`;
             } catch (err) {
-                statusText.innerHTML = `<span style="color: #f87171">❌ Connection error. Is the backend running?</span>`;
+                console.error('Download error:', err);
+                statusText.innerHTML = `<span style="color: var(--error);">❌ Error: ${err.message}</span>`;
             } finally {
                 downloadBtn.disabled = false;
+                downloadBtn.textContent = 'Fetch / Download';
             }
         });
     </script>
