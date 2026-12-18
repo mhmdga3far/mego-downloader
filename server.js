@@ -52,17 +52,20 @@ app.post('/api/download', (req, res) => {
     if (format === 'audio') {
         args.push('-x', '--audio-format', 'mp3');
     } else if (format === '1080p') {
-        // Try 1080p H.264 MP4 video + M4A audio, fallback to best H.264 merged
-        args.push('-f', 'bestvideo[height<=1080][vcodec^=avc][ext=mp4]+bestaudio[ext=m4a]/bestvideo[vcodec^=avc]+bestaudio/bv*+ba/b');
+        // 1080p: best video up to 1080p + best audio, merge to mp4, recode video to H.264 if needed
+        args.push('-f', 'bestvideo[height<=1080]+bestaudio/best');
         args.push('--merge-output-format', 'mp4');
+        args.push('--recode-video', 'mp4');
     } else if (format === '720p') {
-        // Try 720p H.264 MP4 video + M4A audio, fallback to best H.264 merged
-        args.push('-f', 'bestvideo[height<=720][vcodec^=avc][ext=mp4]+bestaudio[ext=m4a]/bestvideo[vcodec^=avc]+bestaudio/bv*+ba/b');
+        // 720p: best video up to 720p + best audio, merge to mp4, recode video to H.264 if needed
+        args.push('-f', 'bestvideo[height<=720]+bestaudio/best');
         args.push('--merge-output-format', 'mp4');
+        args.push('--recode-video', 'mp4');
     } else {
-        // best: merge best H.264 video + best audio into mp4
-        args.push('-f', 'bestvideo[vcodec^=avc]+bestaudio/bv*+ba/b');
+        // best: best video + best audio, merge to mp4, recode video to H.264 if needed
+        args.push('-f', 'bv*+ba/b');
         args.push('--merge-output-format', 'mp4');
+        args.push('--recode-video', 'mp4');
     }
 
     if (subtitles === 'embed') {
