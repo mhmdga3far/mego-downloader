@@ -12,13 +12,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Create downloads folder if not exists (for potential temp use)
+// Create downloads folder if not exists (for temp files)
 const downloadsDir = path.join(__dirname, 'downloads');
 if (!fs.existsSync(downloadsDir)) {
     fs.mkdirSync(downloadsDir, { recursive: true });
 }
 
-// API endpoint to download video - streams directly to browser
+// API endpoint to download video - saves to temp file, sends to browser, then deletes
 app.post('/api/download', (req, res) => {
     const { url, format, subtitles } = req.body;
 
@@ -33,16 +33,20 @@ app.post('/api/download', (req, res) => {
         ? path.join(__dirname, 'yt-dlp.exe')
         : 'yt-dlp';
 
-    let args = [url, '-o', '-', '--no-playlist', '--ffmpeg-location', ffmpegStatic];
-
-    // Determine file extension and content type based on format
+    // Generate unique temp filename
+    const tempId = Date.now() + '-' + Math.random().toString(36).substr(2, 9);
     let fileExt = 'mp4';
-    let contentType = 'video/mp4';
+
+    if (format === 'audio') {
+        fileExt = 'mp3';
+    }
+
+    const tempFilePath = path.join(downloadsDir, `mego-${tempId}.${fileExt}`);
+
+    let args = [url, '-o', tempFilePath, '--no-playlist', '--ffmpeg-location', ffmpegStatic];
 
     if (format === 'audio') {
         args.push('-x', '--audio-format', 'mp3');
-        fileExt = 'mp3';
-        contentType = 'audio/mpeg';
     } else if (format === '1080p') {
         args.push('-f', 'bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080]');
     } else if (format === '720p') {
@@ -60,8 +64,7 @@ app.post('/api/download', (req, res) => {
     const ytDlp = spawn(ytDlpPath, args);
 
     let errorOutput = '';
-    let headersSent = false;
-    let fileName = 'video';
+    let finalFileName = `video.${fileExt}`;
 
     // Capture stderr for error handling and filename extraction
     ytDlp.stderr.on('data', (data) => {
@@ -71,61 +74,83 @@ app.post('/api/download', (req, res) => {
 
         // Try to extract filename from yt-dlp output
         const destMatch = output.match(/\[download\] Destination: (.+)/);
-        if (destMatch && !headersSent) {
-            fileName = path.basename(destMatch[1]);
+        if (destMatch) {
+            finalFileName = path.basename(destMatch[1]);
         }
         const mergeMatch = output.match(/Merging formats into "(.+)"/);
-        if (mergeMatch && !headersSent) {
-            fileName = path.basename(mergeMatch[1]);
+        if (mergeMatch) {
+            finalFileName = path.basename(mergeMatch[1]);
         }
-    });
-
-    // Stream stdout directly to response
-    ytDlp.stdout.on('data', (data) => {
-        if (!headersSent) {
-            // Set headers on first chunk
-            res.setHeader('Content-Type', contentType);
-            res.setHeader('Content-Disposition', `attachment; filename="${fileName}.${fileExt}"`);
-            res.setHeader('Transfer-Encoding', 'chunked');
-            headersSent = true;
-        }
-        res.write(data);
     });
 
     ytDlp.on('close', (code) => {
         if (code === 0) {
-            if (!headersSent) {
-                // Edge case: no data received but process succeeded
-                res.status(500).json({ success: false, error: 'No data received from yt-dlp' });
+            // Check if file exists and has content
+            if (fs.existsSync(tempFilePath)) {
+                const stats = fs.statSync(tempFilePath);
+                if (stats.size > 0) {
+                    console.log(`[Mego] Download complete: ${finalFileName} (${stats.size} bytes)`);
+
+                    // Send file to browser using res.download
+                    res.download(tempFilePath, finalFileName, (err) => {
+                        if (err) {
+                            console.error(`[Mego] Error sending file: ${err.message}`);
+                            if (!res.headersSent) {
+                                res.status(500).json({ success: false, error: 'Failed to send file' });
+                            }
+                        } else {
+                            console.log(`[Mego] File sent successfully: ${finalFileName}`);
+                        }
+
+                        // Delete temp file after sending (or on error)
+                        fs.unlink(tempFilePath, (unlinkErr) => {
+                            if (unlinkErr) {
+                                console.error(`[Mego] Failed to delete temp file: ${unlinkErr.message}`);
+                            } else {
+                                console.log(`[Mego] Temp file deleted: ${tempFilePath}`);
+                            }
+                        });
+                    });
+                } else {
+                    console.error('[Mego] Downloaded file is empty');
+                    fs.unlink(tempFilePath, () => {});
+                    res.status(500).json({ success: false, error: 'Downloaded file is empty' });
+                }
             } else {
-                res.end();
-                console.log(`[Mego] Download streamed successfully: ${fileName}.${fileExt}`);
+                console.error('[Mego] Temp file not found after download');
+                res.status(500).json({ success: false, error: 'Download failed - file not created' });
             }
         } else {
             const errorMsg = errorOutput || 'Download failed';
             console.error(`[Mego] Download failed with code ${code}: ${errorMsg}`);
-            if (!headersSent) {
-                res.status(500).json({ success: false, error: errorMsg });
-            } else {
-                res.end();
+            // Clean up temp file if it exists
+            if (fs.existsSync(tempFilePath)) {
+                fs.unlink(tempFilePath, () => {});
             }
+            res.status(500).json({ success: false, error: errorMsg });
         }
     });
 
     ytDlp.on('error', (err) => {
         console.error(`[Mego] Spawn error: ${err.message}`);
-        if (!headersSent) {
+        // Clean up temp file if it exists
+        if (fs.existsSync(tempFilePath)) {
+            fs.unlink(tempFilePath, () => {});
+        }
+        if (!res.headersSent) {
             res.status(500).json({ success: false, error: `Failed to start download: ${err.message}` });
-        } else {
-            res.end();
         }
     });
 
-    // Handle client disconnect
+    // Handle client disconnect - kill yt-dlp and clean up
     req.on('close', () => {
-        if (!req.writableEnded) {
+        if (!res.headersSent && !res.writableEnded) {
             ytDlp.kill('SIGTERM');
-            console.log('[Mego] Client disconnected, killed yt-dlp process');
+            // Clean up temp file
+            if (fs.existsSync(tempFilePath)) {
+                fs.unlink(tempFilePath, () => {});
+            }
+            console.log('[Mego] Client disconnected, killed yt-dlp process and cleaned up temp file');
         }
     });
 });
