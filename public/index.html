@@ -19,8 +19,6 @@ body{font-family:Inter,Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;bac
 .b2{width:420px;height:200px;left:-80px;top:330px;background:rgba(255,255,255,.12);border-radius:50% 50% 0 0}
 .b3{width:360px;height:360px;left:-140px;bottom:60px;background:rgba(249,115,22,.55);filter:blur(40px)}
 .star{position:absolute;color:#fff;opacity:.8;font-size:14px;pointer-events:none}
-.status{display:flex;justify-content:space-between;align-items:center;padding:16px 30px 0;color:#fff;font-weight:600;font-size:15px;position:relative}
-.status svg{width:18px;height:18px;fill:#fff;margin-left:6px}
 header{display:flex;justify-content:space-between;align-items:center;padding:18px 24px 0;position:relative}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:40px;height:40px;background:#fff;border-radius:12px;display:grid;place-items:center}
@@ -69,7 +67,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .go .circ svg{width:18px;height:18px}
 .spin{animation:spin .8s linear infinite}
 .perks{display:flex;justify-content:center;gap:16px;margin-top:14px;font-size:15px;color:var(--muted)}
-.perks span:before{content:"✓";color:var(--pp);margin-right:5px}
+.perks span:before{content:"\2713";color:var(--pp);margin-right:5px}
 .msg{text-align:center;font-size:14px;margin-top:10px;color:var(--muted);min-height:18px}
 .msg.ok{color:#16a34a;font-weight:600}.msg.err{color:#dc2626}
 .lower{background:transparent;margin-top:-6px;flex:1;position:relative}
@@ -181,10 +179,13 @@ function check(){
   box.classList.toggle('bad',v.length>6&&!valid(v));
 }
 url.addEventListener('input',check);
-$('paste').addEventListener('click',async()=>{
-  try{const t=await navigator.clipboard.readText();url.value=t;check();}
-  catch(e){url.focus();msg.className='msg err';msg.textContent='Clipboard is blocked. Paste the link manually.'}
-});
+const pasteBtn = $('paste');
+if (pasteBtn) {
+  pasteBtn.addEventListener('click', async () => {
+    try { const t = await navigator.clipboard.readText(); url.value = t; check(); }
+    catch (e) { url.focus(); msg.className = 'msg err'; msg.textContent = 'Clipboard is blocked. Paste the link manually.' }
+  });
+}
 function sync(){
   const [qb,qs]=$('q').value.split('|'),[fb,fs]=$('f').value.split('|');
   $('qB').textContent=qb;$('qS').textContent=qs;$('fB').textContent=fb;$('fS').textContent=fs;
