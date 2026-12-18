@@ -191,16 +191,79 @@ function sync(){
   $('qB').textContent=qb;$('qS').textContent=qs;$('fB').textContent=fb;$('fS').textContent=fs;
 }
 $('q').addEventListener('change',sync);$('f').addEventListener('change',sync);
-go.addEventListener('click',()=>{
-  msg.className='msg';
-  if(!valid(url.value)){msg.className='msg err';msg.textContent='Enter a valid video link first.';url.focus();return}
-  go.disabled=true;$('goT').textContent='Fetching…';
-  $('goI').classList.add('spin');$('goI').innerHTML='<path d="M12 3a9 9 0 109 9"/>';
-  setTimeout(()=>{
-    go.disabled=false;$('goI').classList.remove('spin');$('goI').innerHTML='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
-    $('goT').textContent='Ready to save';msg.className='msg ok';msg.textContent='Done (demo): '+$('qB').textContent+' '+$('fB').textContent+' is ready.';
-    setTimeout(()=>{$('goT').textContent='Fetch Download';$('goI').innerHTML='<path d="M12 5v10M7.5 11l4.5 4.5 4.5-4.5"/>'},2500);
-  },1800);
+go.addEventListener('click', async () => {
+  msg.className = 'msg';
+  if (!valid(url.value)) {
+    msg.className = 'msg err';
+    msg.textContent = 'Enter a valid video link first.';
+    url.focus();
+    return;
+  }
+
+  const quality = $('q').value.split('|')[0]; // e.g., "1080p", "720p", "MP3"
+  const format = $('f').value.split('|')[0];   // e.g., "MP4", "MP3"
+
+  let backendFormat = 'best';
+  if (format === 'MP3') {
+    backendFormat = 'audio';
+  } else if (quality === '1080p' || quality === '2K' || quality === '4K') {
+    backendFormat = '1080p';
+  } else if (quality === '720p') {
+    backendFormat = '720p';
+  }
+
+  go.disabled = true;
+  $('goT').textContent = 'Downloading…';
+  $('goI').classList.add('spin');
+  $('goI').innerHTML = '<path d="M12 3a9 9 0 109 9"/>';
+
+  try {
+    const response = await fetch('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: url.value.trim(), format: backendFormat, subtitles: 'none' })
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: 'Download failed' }));
+      throw new Error(error.error || `Server error (${response.status})`);
+    }
+
+    const contentDisposition = response.headers.get('Content-Disposition');
+    let filename = 'video.mp4';
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (match) filename = match[1];
+    }
+
+    const blob = await response.blob();
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = downloadUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    window.URL.revokeObjectURL(downloadUrl);
+    document.body.removeChild(a);
+
+    msg.className = 'msg ok';
+    msg.textContent = 'Download complete!';
+    $('goT').textContent = 'Ready to save';
+    $('goI').innerHTML = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+    setTimeout(() => {
+      $('goT').textContent = 'Fetch Download';
+      $('goI').innerHTML = '<path d="M12 5v10M7.5 11l4.5 4.5 4.5-4.5"/>';
+    }, 2500);
+  } catch (err) {
+    console.error('Download error:', err);
+    msg.className = 'msg err';
+    msg.textContent = err.message || 'Download failed';
+    $('goT').textContent = 'Fetch Download';
+    $('goI').innerHTML = '<path d="M12 5v10M7.5 11l4.5 4.5 4.5-4.5"/>';
+  } finally {
+    go.disabled = false;
+    $('goI').classList.remove('spin');
+  }
 });
 </script>
 </body>
