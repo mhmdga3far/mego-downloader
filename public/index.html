@@ -6,15 +6,12 @@
     <title>Mego - Video Downloader</title>
     <style>
         :root {
-            --primary: #f43f5e;
-            --primary-light: #fb7185;
-            --secondary: #d946ef;
-            --accent: #f97316;
+            --primary: #8b5cf6;
+            --pink: #ec4899;
+            --orange: #f97316;
+            --gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
             --text-dark: #1e293b;
             --text-muted: #64748b;
-            --bg-gradient: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
-            --card-bg: #ffffff;
-            --input-bg: #f8fafc;
             --border: #e2e8f0;
             --success: #10b981;
             --error: #ef4444;
@@ -28,48 +25,111 @@
         }
 
         body {
-            background: var(--bg-gradient);
+            background: var(--gradient);
             background-attachment: fixed;
-            color: var(--text-dark);
+            color: white;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
+            justify-content: space-between;
             padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
         }
+
+        /* Soft background bubbles */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bubble-1 { width: 300px; height: 300px; top: -100px; left: -100px; }
+        .bubble-2 { width: 400px; height: 400px; bottom: -150px; right: -100px; }
+        .bubble-3 { width: 200px; height: 200px; top: 40%; right: 10%; }
 
         .container {
             width: 100%;
-            max-width: 600px;
-            margin-top: 4rem;
+            max-width: 650px;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 1rem;
         }
 
+        /* Top Logo */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            letter-spacing: -0.02em;
+        }
+
+        .play-icon {
+            width: 36px;
+            height: 36px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ec4899;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .play-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            margin-left: 2px;
+        }
+
+        .orange-dot {
+            color: var(--orange);
+            font-size: 2rem;
+            line-height: 0;
+            margin-left: -2px;
+        }
+
+        /* Headline & Subtitle */
         header {
             text-align: center;
             margin-bottom: 2.5rem;
-            color: white;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
         header h1 {
-            font-size: 3.5rem;
+            font-size: 3rem;
             font-weight: 900;
-            letter-spacing: -0.05em;
-            margin-bottom: 0.5rem;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+            line-height: 1.1;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
         }
 
         header p {
-            font-size: 1.1rem;
-            opacity: 0.9;
-            font-weight: 500;
+            font-size: 1.125rem;
+            opacity: 0.95;
+            font-weight: 400;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.5;
         }
 
+        /* White Card */
         .card {
-            background-color: var(--card-bg);
+            width: 100%;
+            background-color: #ffffff;
             border-radius: 1.5rem;
             padding: 2.5rem;
+            color: var(--text-dark);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            transition: transform 0.3s ease;
+            margin-bottom: 1.5rem;
         }
 
         .input-group {
@@ -78,109 +138,158 @@
             gap: 1.5rem;
         }
 
-        .url-input-wrapper {
-            position: relative;
-        }
-
-        input[type="url"] {
-            width: 100%;
-            background-color: var(--input-bg);
-            border: 2px solid var(--border);
-            border-radius: 1rem;
-            padding: 1rem 1.25rem;
-            color: var(--text-dark);
-            font-size: 1.1rem;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        input[type="url"]:focus {
-            border-color: var(--secondary);
-            background-color: white;
-            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
-        }
-
-        .options {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.25rem;
-        }
-
-        .option-group {
+        .input-wrapper {
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
         }
 
-        label {
+        .input-label {
             font-size: 0.875rem;
-            color: var(--text-muted);
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: 0.02em;
+        }
+
+        .url-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 2px solid var(--border);
+            border-radius: 1rem;
+            padding: 1rem 5rem 1rem 1.25rem;
+            color: var(--text-dark);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input[type="url"]:focus {
+            border-color: var(--primary);
+            background-color: white;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+        }
+
+        .paste-btn {
+            position: absolute;
+            right: 8px;
+            background: #e2e8f0;
+            border: none;
+            color: var(--text-dark);
+            padding: 0.5rem 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .paste-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .option-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
         }
 
         select {
-            background-color: var(--input-bg);
+            background-color: #f8fafc;
             border: 2px solid var(--border);
-            border-radius: 0.75rem;
-            padding: 0.75rem;
+            border-radius: 1rem;
+            padding: 0.85rem 1rem;
             color: var(--text-dark);
-            font-size: 1rem;
-            font-weight: 500;
+            font-size: 0.95rem;
+            font-weight: 600;
             outline: none;
             cursor: pointer;
             transition: all 0.2s;
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='Length19 9l-7 7-7-7'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
             background-repeat: no-repeat;
-            background-position: right 0.75rem center;
+            background-position: right 1rem center;
             background-size: 1.25rem;
         }
 
         select:focus {
-            border-color: var(--secondary);
-            box-shadow: 0 0 0 4px rgba(217, 70, 239, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
         }
 
-        button {
+        /* Fetch / Download Button */
+        .fetch-btn {
             width: 100%;
-            background: linear-gradient(to right, var(--primary), var(--secondary));
+            background: var(--gradient);
             color: white;
             border: none;
             border-radius: 1rem;
-            padding: 1.125rem;
-            font-size: 1.1rem;
+            padding: 1.15rem;
+            font-size: 1.125rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s;
-            box-shadow: 0 10px 15px -3px rgba(244, 63, 94, 0.3);
-            margin-top: 0.5rem;
+            box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4);
         }
 
-        button:hover {
+        .fetch-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 20px 25px -5px rgba(244, 63, 94, 0.4);
+            box-shadow: 0 15px 25px -5px rgba(236, 72, 153, 0.6);
             opacity: 0.95;
         }
 
-        button:active {
+        .fetch-btn:active {
             transform: translateY(0);
         }
 
-        button:disabled {
+        .fetch-btn:disabled {
             background: #cbd5e1;
             box-shadow: none;
             cursor: not-allowed;
             transform: none;
         }
 
+        /* Perks below button */
+        .perks {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .perk-item {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .perk-item svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--success);
+        }
+
+        /* Info box */
         .info-box {
-            margin-top: 1.5rem;
+            margin-top: 1.25rem;
             padding: 1rem;
             border-radius: 0.75rem;
             background-color: #f8fafc;
-            border: 1px dashed #e2e8f0;
+            border: 1px dashed var(--border);
             text-align: center;
             display: none;
         }
@@ -190,98 +299,193 @@
         }
 
         .status-text {
-            font-size: 1rem;
-            font-weight: 500;
+            font-size: 0.95rem;
+            font-weight: 600;
             color: var(--text-dark);
         }
 
-        .features {
+        /* Supported Platforms */
+        .platforms-section {
             display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 1.5rem;
-            margin-top: 2rem;
-            color: white;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
         }
 
-        .feature-item {
+        .platforms-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.9;
+        }
+
+        .platforms-icons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .platform-badge {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .platform-badge:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Features row */
+        .features-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .feature-chip {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
             background: rgba(255, 255, 255, 0.15);
             backdrop-filter: blur(10px);
             padding: 0.5rem 1rem;
             border-radius: 2rem;
-            font-size: 0.875rem;
-            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
 
         footer {
-            margin-top: auto;
-            padding: 2rem;
-            color: white;
-            font-size: 0.875rem;
+            margin-top: 2rem;
+            font-size: 0.85rem;
             opacity: 0.8;
             text-align: center;
+            z-index: 1;
         }
 
-        @media (max-width: 480px) {
-            .options {
-                grid-template-columns: 1fr;
-            }
+        @media (max-width: 600px) {
             header h1 {
-                font-size: 2.75rem;
+                font-size: 2.25rem;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
             }
             .card {
                 padding: 1.5rem;
+            }
+            .features-row {
+                flex-direction: column;
+                gap: 0.75rem;
+                align-items: center;
             }
         }
     </style>
 </head>
 <body>
+    <!-- Background bubbles -->
+    <div class="bubble bubble-1"></div>
+    <div class="bubble bubble-2"></div>
+    <div class="bubble bubble-3"></div>
+
     <div class="container">
+        <!-- Top Logo -->
+        <div class="brand">
+            <div class="play-icon">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+            <span>Mego</span><span class="orange-dot">.</span>
+        </div>
+
+        <!-- Headline & Subtitle -->
         <header>
-            <h1>Mego</h1>
-            <p>Supercharge your video downloads</p>
+            <h1>Download any video in seconds.</h1>
+            <p>Paste a link, pick your quality and save it straight to your device.</p>
         </header>
 
+        <!-- White Rounded Card -->
         <div class="card">
             <div class="input-group">
-                <div class="url-input-wrapper">
-                    <input type="url" id="videoUrl" placeholder="Paste link here..." required>
+                <div class="input-wrapper">
+                    <label class="input-label" for="videoUrl">Video URL</label>
+                    <div class="url-input-container">
+                        <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+                        <button type="button" class="paste-btn" id="pasteBtn">Paste</button>
+                    </div>
                 </div>
 
-                <div class="options">
-                    <div class="option-group">
-                        <label for="formatSelect">Format</label>
+                <div class="options-grid">
+                    <div class="option-item">
+                        <label class="input-label" for="formatSelect">Quality / Format</label>
                         <select id="formatSelect">
                             <option value="best">Best Quality</option>
-                            <option value="1080p">1080p Video</option>
-                            <option value="720p">720p Video</option>
-                            <option value="audio">MP3 Audio</option>
+                            <option value="1080p">1080p MP4</option>
+                            <option value="720p">720p MP4</option>
+                            <option value="audio">Audio Only (MP3)</option>
                         </select>
                     </div>
-                    <div class="option-group">
-                        <label for="subtitlesSelect">Subtitles</label>
+                    <div class="option-item">
+                        <label class="input-label" for="subtitlesSelect">Subtitles</label>
                         <select id="subtitlesSelect">
                             <option value="none">None</option>
-                            <option value="embed">Embed</option>
-                            <option value="srt">SRT File</option>
+                            <option value="embed">Embed Subtitles</option>
+                            <option value="srt">Download .srt</option>
                         </select>
                     </div>
                 </div>
 
-                <button id="downloadBtn">Download Now</button>
+                <button class="fetch-btn" id="downloadBtn">Fetch / Download</button>
+
+                <div class="perks">
+                    <div class="perk-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.1l5 5 12-12-1.5-1.4z"/></svg>
+                        Free
+                    </div>
+                    <div class="perk-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.1l5 5 12-12-1.5-1.4z"/></svg>
+                        No sign-up
+                    </div>
+                    <div class="perk-item">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5L4 14.1l5 5 12-12-1.5-1.4z"/></svg>
+                        No limit
+                    </div>
+                </div>
             </div>
 
             <div id="infoBox" class="info-box">
                 <div class="status-text" id="statusText">
-                    Ready to download.
+                    Ready to parse URL with yt-dlp backend.
                 </div>
             </div>
         </div>
 
-        <div class="features">
-            <div class="feature-item">⚡ Ultra Fast</div>
-            <div class="feature-item">🛡️ Secure</div>
-            <div class="feature-item">🌐 1000+ Sites</div>
+        <!-- Supported Platforms -->
+        <div class="platforms-section">
+            <div class="platforms-title">Supported platforms</div>
+            <div class="platforms-icons">
+                <div class="platform-badge" title="YouTube">📺</div>
+                <div class="platform-badge" title="Instagram">📸</div>
+                <div class="platform-badge" title="TikTok">🎵</div>
+                <div class="platform-badge" title="X (Twitter)">✖️</div>
+                <div class="platform-badge" title="Facebook">📘</div>
+            </div>
+        </div>
+
+        <!-- Features Row -->
+        <div class="features-row">
+            <div class="feature-chip">⚡ Super Fast</div>
+            <div class="feature-chip">💧 No Watermark</div>
+            <div class="feature-chip">🎬 HD Quality</div>
         </div>
     </div>
 
@@ -292,14 +496,31 @@
     <script>
         const downloadBtn = document.getElementById('downloadBtn');
         const videoUrl = document.getElementById('videoUrl');
+        const pasteBtn = document.getElementById('pasteBtn');
         const infoBox = document.getElementById('infoBox');
         const statusText = document.getElementById('statusText');
         const formatSelect = document.getElementById('formatSelect');
         const subtitlesSelect = document.getElementById('subtitlesSelect');
 
+        // Paste button functionality
+        pasteBtn.addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    videoUrl.value = text;
+                    videoUrl.focus();
+                }
+            } catch (err) {
+                console.error('Failed to read clipboard: ', err);
+                alert('Please paste the URL manually or allow clipboard permissions.');
+            }
+        });
+
+        // Download functionality
         downloadBtn.addEventListener('click', async () => {
             const url = videoUrl.value.trim();
             if (!url) {
+                alert('Please enter a valid video URL');
                 videoUrl.focus();
                 return;
             }
@@ -308,10 +529,10 @@
             const subtitles = subtitlesSelect.value;
 
             infoBox.classList.add('active');
-            statusText.textContent = `⏳ Processing your ${format} download...`;
+            statusText.textContent = `⏳ Starting download (${format})...`;
             statusText.style.color = 'var(--text-dark)';
             downloadBtn.disabled = true;
-            downloadBtn.textContent = 'Working...';
+            downloadBtn.textContent = 'Downloading...';
 
             try {
                 const response = await fetch('/api/download', {
@@ -328,7 +549,7 @@
                 }
 
                 const contentDisposition = response.headers.get('Content-Disposition');
-                let filename = 'mego-video';
+                let filename = 'video';
                 if (contentDisposition) {
                     const match = contentDisposition.match(/filename="(.+)"/);
                     if (match) filename = match[1];
@@ -348,11 +569,11 @@
                 statusText.style.color = 'var(--success)';
             } catch (err) {
                 console.error('Download error:', err);
-                statusText.textContent = `❌ ${err.message}`;
+                statusText.textContent = `❌ Error: ${err.message}`;
                 statusText.style.color = 'var(--error)';
             } finally {
                 downloadBtn.disabled = false;
-                downloadBtn.textContent = 'Download Now';
+                downloadBtn.textContent = 'Fetch / Download';
             }
         });
     </script>
